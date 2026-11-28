@@ -5,6 +5,7 @@ function Input({
   onChange,
   name,
   autoComplete,
+  required,
 }) {
   return (
     <input
@@ -14,7 +15,8 @@ function Input({
       value={value}
       onChange={onChange}
       autoComplete={autoComplete}
-      className="w-full px-4 py-3 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition"
+      required={required}
+      className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition bg-white text-slate-900 placeholder:text-slate-400"
     />
   );
 }

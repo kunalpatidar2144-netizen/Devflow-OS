@@ -33,6 +33,7 @@ import {
   Sun,
   Copy,
   Trash2,
+  Sparkles,
 
 } from "lucide-react";
 
@@ -888,18 +889,12 @@ function AIAssistant({
       className={
 
         fullMode
-
-          ? "fixed inset-y-0 left-64 right-0 md:left-72 z-[300] bg-[#202123]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
-
+          ? "fixed inset-y-0 right-0 left-16 z-[300] flex items-center justify-center p-0 sm:left-20 md:left-64 lg:left-72"
           : embedded
-
           ? darkTheme ? "w-full h-full min-h-0 flex flex-col bg-[#171717]" : "w-full h-full min-h-0 flex flex-col bg-white"
-
           : centered
-
-          ? "fixed inset-y-0 left-64 right-0 md:left-72 z-[200] bg-[#202123]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
-
-          : "fixed inset-y-0 left-64 right-0 md:left-72 z-[200] bg-[#202123]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+          ? "fixed inset-y-0 right-0 left-16 z-[200] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2 sm:left-20 sm:p-5 md:left-64 lg:left-72"
+          : "fixed inset-y-0 right-0 left-16 z-[200] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2 sm:left-20 sm:p-5 md:left-64 lg:left-72"
 
       }
 
@@ -911,7 +906,7 @@ function AIAssistant({
 
           fullMode
 
-            ? darkTheme ? "w-full h-full max-w-[1440px] max-h-[94vh] rounded-2xl sm:rounded-3xl border border-slate-700 shadow-2xl flex flex-col overflow-hidden bg-[#171717]" : "w-full h-full max-w-[1440px] max-h-[94vh] rounded-2xl sm:rounded-3xl border border-white/70 shadow-2xl flex flex-col overflow-hidden bg-white"
+            ? darkTheme ? "w-full h-full min-h-0 max-w-none max-h-none rounded-none border-0 shadow-none flex flex-col overflow-hidden bg-[#171717]" : "w-full h-full min-h-0 max-w-none max-h-none rounded-none border-0 shadow-none flex flex-col overflow-hidden bg-white"
 
             : embedded
 
@@ -935,15 +930,13 @@ function AIAssistant({
 
         <div
 
-          className={`flex-shrink-0 bg-[#202123] text-white px-5 py-4 flex items-center justify-between ${
-
+          className={`flex-shrink-0 bg-slate-950 text-white px-3 py-3 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-2 ${
             centered ? "rounded-t-3xl" : ""
-
           }`}
 
         >
 
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex min-w-[140px] flex-1 items-center gap-3">
 
             <div className="w-10 h-10 flex-shrink-0 rounded-xl bg-indigo-600 flex items-center justify-center">
 
@@ -979,13 +972,10 @@ function AIAssistant({
 
 
 
-          <div className="flex items-center gap-1">
-
-            <button onClick={startNewChat} title="New Chat" className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"><Plus size={19} /></button>
-
-            <button onClick={() => setShowChatHistory((value) => !value)} title="Chat History" className={`p-2 rounded-lg transition ${showChatHistory ? "bg-slate-700 text-white" : "text-slate-300 hover:text-white hover:bg-slate-800"}`}><HistoryIcon size={19} /></button>
-
-            <button onClick={toggleCurrentPin} title={currentPinned ? "Unpin Chat" : "Pin Chat"} className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"><Pin size={18} className={currentPinned ? "text-amber-300" : ""} /></button>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-0.5 sm:gap-1">
+            <button onClick={startNewChat} title="New Chat" aria-label="New chat" className="rounded-lg p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white sm:p-2"><Plus size={18} /></button>
+            <button onClick={() => setShowChatHistory((value) => !value)} title="Chat History" aria-label="Chat history" className={`rounded-lg p-1.5 transition hover:bg-slate-800 sm:p-2 ${showChatHistory ? "bg-slate-700 text-white" : "text-slate-300 hover:text-white"}`}><HistoryIcon size={18} /></button>
+            <button onClick={toggleCurrentPin} title={currentPinned ? "Unpin Chat" : "Pin Chat"} aria-label={currentPinned ? "Unpin chat" : "Pin chat"} className="rounded-lg p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white sm:p-2"><Pin size={18} className={currentPinned ? "text-amber-300" : ""} /></button>
 
             <button
 
@@ -997,7 +987,7 @@ function AIAssistant({
 
               aria-label={darkTheme ? "Switch to light theme" : "Switch to dark theme"}
 
-              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"
+              className="rounded-lg p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white sm:p-2"
 
             >
 
@@ -1008,10 +998,11 @@ function AIAssistant({
             <button
 
               onClick={() => setFullMode((prev) => !prev)}
+              aria-label={fullMode ? "Exit full screen" : "Enter full screen"}
 
               title={fullMode ? "Exit Full Screen" : "Full Screen"}
 
-              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"
+              className="rounded-lg p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white sm:p-2"
 
             >
 
@@ -1037,7 +1028,7 @@ function AIAssistant({
 
               aria-label="Close AI Assistant"
 
-              className="p-2 rounded-lg text-slate-300 hover:bg-red-500/20 hover:text-red-200 transition"
+              className="rounded-lg p-1.5 text-slate-300 transition hover:bg-red-500/20 hover:text-red-200 sm:p-2"
 
             >
 
@@ -1083,7 +1074,7 @@ function AIAssistant({
 
         <div
 
-          className={`flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 ${darkTheme ? "bg-[#212121]" : "bg-[#f7f7f8]"}`}
+          className={`flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 ${darkTheme ? "bg-[#17191f]" : "bg-slate-50"}`}
 
           style={{
 
@@ -1097,31 +1088,25 @@ function AIAssistant({
 
           {messages.length === 0 ? (
 
-            <div className="h-full flex items-center justify-center">
-
-              <div className="w-full max-w-sm text-center">
-
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4 shadow-sm">
-
+            <div className="flex min-h-full items-center justify-center py-8 sm:py-12">
+              <div className="w-full max-w-3xl text-center">
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
                   <Bot size={30} />
-
                 </div>
 
+                <p className={`mb-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${darkTheme ? "bg-indigo-400/10 text-indigo-200" : "bg-indigo-50 text-indigo-700"}`}>
+                  <Sparkles size={14} /> Your AI workspace
+                </p>
 
-
-                <h3 className={`text-lg font-semibold ${darkTheme ? "text-slate-100" : "text-slate-800"}`}>
-
+                <h3 className={`text-2xl font-bold tracking-tight sm:text-3xl ${darkTheme ? "text-slate-100" : "text-slate-900"}`}>
                   {noteContent
-
                     ? "Ask about this note"
-
-                    : "How can I help you?"}
-
+                    : "What would you like to explore?"}
                 </h3>
 
 
 
-                <p className={`text-sm mt-2 leading-6 ${darkTheme ? "text-slate-400" : "text-slate-500"}`}>
+                <p className={`mx-auto mt-3 max-w-xl text-sm leading-6 sm:text-base ${darkTheme ? "text-slate-400" : "text-slate-500"}`}>
 
                   {noteContent
 
@@ -1133,7 +1118,7 @@ function AIAssistant({
 
 
 
-                <div className="mt-5 space-y-2">
+                <div className="mt-7 grid gap-3 text-left sm:grid-cols-3">
 
                   <button
 
@@ -1151,14 +1136,11 @@ function AIAssistant({
 
                     }
 
-                    className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm transition ${darkTheme ? "border-slate-700 bg-[#2b2b2b] text-slate-300 hover:bg-slate-800 hover:border-indigo-500" : "border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-300"}`}
-
+                    className={`group flex min-h-24 w-full items-start gap-3 rounded-2xl border p-4 text-left text-sm leading-5 transition hover:-translate-y-0.5 ${darkTheme ? "border-slate-700 bg-[#20232b] text-slate-300 hover:border-indigo-500 hover:bg-slate-800" : "border-slate-200 bg-white text-slate-700 shadow-sm hover:border-indigo-300 hover:bg-indigo-50/60 hover:shadow-md"}`}
                   >
-
+                    <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${darkTheme ? "bg-indigo-400/10 text-indigo-300" : "bg-indigo-50 text-indigo-600"}`}><Sparkles size={16} /></span>
                     {noteContent
-
                       ? "Explain this note simply"
-
                       : "Explain React simply"}
 
                   </button>
@@ -1181,14 +1163,11 @@ function AIAssistant({
 
                     }
 
-                    className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm transition ${darkTheme ? "border-slate-700 bg-[#2b2b2b] text-slate-300 hover:bg-slate-800 hover:border-indigo-500" : "border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-300"}`}
-
+                    className={`group flex min-h-24 w-full items-start gap-3 rounded-2xl border p-4 text-left text-sm leading-5 transition hover:-translate-y-0.5 ${darkTheme ? "border-slate-700 bg-[#20232b] text-slate-300 hover:border-indigo-500 hover:bg-slate-800" : "border-slate-200 bg-white text-slate-700 shadow-sm hover:border-indigo-300 hover:bg-indigo-50/60 hover:shadow-md"}`}
                   >
-
+                    <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${darkTheme ? "bg-indigo-400/10 text-indigo-300" : "bg-indigo-50 text-indigo-600"}`}><Sparkles size={16} /></span>
                     {noteContent
-
                       ? "What are the important points?"
-
                       : "Important points of JavaScript"}
 
                   </button>
@@ -1211,14 +1190,11 @@ function AIAssistant({
 
                     }
 
-                    className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm transition ${darkTheme ? "border-slate-700 bg-[#2b2b2b] text-slate-300 hover:bg-slate-800 hover:border-indigo-500" : "border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-300"}`}
-
+                    className={`group flex min-h-24 w-full items-start gap-3 rounded-2xl border p-4 text-left text-sm leading-5 transition hover:-translate-y-0.5 ${darkTheme ? "border-slate-700 bg-[#20232b] text-slate-300 hover:border-indigo-500 hover:bg-slate-800" : "border-slate-200 bg-white text-slate-700 shadow-sm hover:border-indigo-300 hover:bg-indigo-50/60 hover:shadow-md"}`}
                   >
-
+                    <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${darkTheme ? "bg-indigo-400/10 text-indigo-300" : "bg-indigo-50 text-indigo-600"}`}><Sparkles size={16} /></span>
                     {noteContent
-
                       ? "Give me an example"
-
                       : "Give me a coding example"}
 
                   </button>
@@ -1231,7 +1207,7 @@ function AIAssistant({
 
           ) : (
 
-            <div className="space-y-4">
+            <div className="mx-auto w-full max-w-4xl space-y-4">
 
               {messages.map((message, index) => {
 
@@ -1358,11 +1334,11 @@ function AIAssistant({
 
         ========================= */}
 
-        <div className={`flex-shrink-0 border-t p-3 ${darkTheme ? "border-slate-700 bg-[#171717]" : "border-slate-200 bg-white"}`}>
+        <div className={`flex-shrink-0 border-t px-3 py-3 sm:px-5 sm:py-4 ${darkTheme ? "border-slate-700 bg-[#17191f]" : "border-slate-200 bg-white"}`}>
 
           {imageData && <div className={`mb-2 flex items-center gap-2 rounded-xl p-2 text-xs ${darkTheme ? "bg-indigo-950 text-indigo-200" : "bg-indigo-50 text-indigo-700"}`}><img src={imageData} alt="Selected attachment" className="h-10 w-10 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate">{imageName}</span><button onClick={() => { setImageData(""); setImageName(""); }} className={`rounded-lg px-2 py-1 ${darkTheme ? "hover:bg-slate-800" : "hover:bg-indigo-100"}`}>Remove</button></div>}
 
-          <div className="flex items-end gap-2">
+          <div className="mx-auto flex w-full max-w-5xl items-end gap-2">
 
             <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={handleImagePick} />&#x20;
 
@@ -1456,7 +1432,7 @@ function AIAssistant({
 
 
 
-          <p className="text-[11px] text-slate-400 mt-1.5">
+          <p className="mx-auto mt-2 max-w-5xl text-center text-[11px] text-slate-400">
 
             {isListening ? "Listening… speak clearly, then tap the mic to stop." : savingHistory ? "Saving conversation..." : "Enter to send. Shift + Enter for a new line. Tap the mic to dictate. Images up to 1 MB."}
 

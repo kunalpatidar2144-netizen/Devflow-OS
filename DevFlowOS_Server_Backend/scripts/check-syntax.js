@@ -1,15 +1,17 @@
-const fs = require("node:fs");
-const path = require("node:path");
-const { spawnSync } = require("node:child_process");
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve, join, relative, dirname } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-const root = path.resolve(__dirname, "..");
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const root = resolve(__dirname, "..");
 const ignored = new Set(["node_modules", ".git", "dist"]);
 const files = [];
 
 function walk(directory) {
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.isDirectory() && ignored.has(entry.name)) continue;
-    const fullPath = path.join(directory, entry.name);
+    const fullPath = join(directory, entry.name);
     if (entry.isDirectory()) walk(fullPath);
     else if (entry.isFile() && entry.name.endsWith(".js")) files.push(fullPath);
   }
@@ -21,7 +23,7 @@ for (const file of files) {
   const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (result.status !== 0) {
     failed = true;
-    process.stderr.write(`\nSyntax error in ${path.relative(root, file)}\n${result.stderr || result.stdout}`);
+    process.stderr.write(`\nSyntax error in ${relative(root, file)}\n${result.stderr || result.stdout}`);
   }
 }
 if (failed) process.exit(1);

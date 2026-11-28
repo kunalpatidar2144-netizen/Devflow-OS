@@ -287,22 +287,18 @@ ${selectedForQuiz.description}`;
 
   return (
     <div
-      className={
-        fullMode
-          ? "fixed inset-y-0 left-64 right-0 md:left-72 z-[260] bg-[#202123]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
-          : "fixed inset-y-0 left-64 right-0 md:left-72 z-[260] bg-[#202123]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
-      }
+      className={`fixed inset-y-0 right-0 left-16 z-[260] flex items-center justify-center sm:left-20 md:left-64 lg:left-72 ${fullMode ? "" : "bg-slate-950/60 p-2 backdrop-blur-sm sm:p-5"}`}
       onClick={onClose}
     >
       <div
         className={
           fullMode
-            ? "w-full h-[92vh] max-w-[1440px] max-h-[94vh] rounded-2xl sm:rounded-3xl bg-white flex flex-col overflow-hidden shadow-2xl border border-white/70"
+            ? "w-full h-full min-h-0 max-w-none max-h-none rounded-none bg-white flex flex-col overflow-hidden shadow-none border-0"
             : "w-full max-w-5xl max-h-[88vh] rounded-2xl sm:rounded-3xl bg-white shadow-2xl border border-white/70 flex flex-col overflow-hidden"
         }
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex-shrink-0 bg-[#202123] text-white px-5 py-4 flex items-center justify-between border-b border-white/10">
+        <div className="flex-shrink-0 bg-slate-950 text-white px-5 py-4 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">
               <Brain size={21} />
@@ -336,7 +332,7 @@ ${selectedForQuiz.description}`;
         </div>
 
         {showPicker ? (
-          <div className="flex-1 min-h-0 flex flex-col p-6">
+          <div className="flex-1 min-h-0 flex flex-col p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-5">
               <button
                 onClick={onClose}

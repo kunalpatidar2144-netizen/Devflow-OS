@@ -20,6 +20,8 @@ function History() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [selected, setSelected] = useState(null);
+  const [itemPendingDelete, setItemPendingDelete] = useState(null);
+  const [deletingHistoryItem, setDeletingHistoryItem] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -72,14 +74,23 @@ function History() {
     } catch (error) { toast.error(error.response?.data?.message || "Could not update pin"); }
   };
 
-  const removeItem = async (item) => {
-    if (!window.confirm(`Delete "${item.title || typeLabels[item.type]}" from history?`)) return;
+  const removeItem = (item) => setItemPendingDelete(item);
+
+  const confirmRemoveItem = async () => {
+    if (!itemPendingDelete || deletingHistoryItem) return;
+    const item = itemPendingDelete;
+    setDeletingHistoryItem(true);
     try {
       await deleteHistory(item._id);
       setItems((prev) => prev.filter((x) => x._id !== item._id));
-      if (selected?._id === item._id) setSelected(null);
+      setSelected((current) => current?._id === item._id ? null : current);
       toast.success("History item deleted");
-    } catch (error) { toast.error(error.response?.data?.message || "Could not delete history item"); }
+      setItemPendingDelete(null);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not delete history item");
+    } finally {
+      setDeletingHistoryItem(false);
+    }
   };
 
   const formatDate = (date) => new Date(date).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
@@ -90,7 +101,7 @@ function History() {
       <Sidebar activeView="history" />
       <div className="flex min-w-0 flex-1 flex-col">
         <Navbar search={search} setSearch={setSearch} />
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-7">
+        <main className="workspace-canvas min-h-0 flex-1 overflow-y-auto p-4 md:p-7">
           <div className="mx-auto max-w-7xl">
             <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -110,14 +121,14 @@ function History() {
                 ["Quiz Results", "quiz", Brain],
                 ["Note Activity", "note_activity", Activity],
               ].map(([label, value, Icon]) => (
-                <button key={value} onClick={() => chooseHistoryType(value)} className={`rounded-2xl border p-4 text-left transition ${type === value ? "border-indigo-300 bg-indigo-50 ring-1 ring-indigo-100" : "border-slate-200 bg-white hover:border-indigo-200"}`}>
+                <button key={value} onClick={() => chooseHistoryType(value)} className={`rounded-2xl border p-4 text-left transition ${type === value ? "border-indigo-300 bg-indigo-50 ring-1 ring-indigo-100" : "workspace-surface workspace-surface-interactive hover:border-indigo-200"}`}>
                   <Icon size={20} className={type === value ? "text-indigo-600" : "text-slate-400"} />
                   <p className="mt-3 text-sm text-slate-500">{label}</p><p className="mt-1 text-xl font-bold text-slate-900">{counts[value]}</p>
                 </button>
               ))}
             </div>
 
-            <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="workspace-surface mb-5 p-4">
               <div className="grid gap-3 md:grid-cols-[minmax(200px,1fr)_160px_160px_auto] md:items-end">
                 <label className="text-xs font-semibold text-slate-500">SEARCH HISTORY
                   <div className="relative mt-1.5"><Search size={17} className="absolute left-3 top-3 text-slate-400" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search titles or content..." className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" /></div>
@@ -162,7 +173,7 @@ function History() {
                 })}
               </section>
 
-              <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <section className="workspace-surface min-w-0 overflow-hidden">
                 {!selected ? <div className="flex h-full min-h-[400px] flex-col items-center justify-center p-8 text-center text-slate-400"><HistoryIcon size={34} /><p className="mt-3 text-sm">Select a history item to view its details.</p></div> : <div className="flex h-full min-h-[400px] flex-col">
                   <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5">
                     <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">{typeLabels[selected.type]}</p><h2 className="mt-1 break-words text-lg font-bold text-slate-900">{selected.title}</h2><p className="mt-1 text-xs text-slate-400">{formatDate(selected.createdAt)}</p></div>
@@ -200,6 +211,54 @@ function History() {
           </div>
         </main>
       </div>
+      {itemPendingDelete && (
+        <div
+          className="fixed inset-0 z-[500] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (!deletingHistoryItem && event.target === event.currentTarget) {
+              setItemPendingDelete(null);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-history-title"
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+                <Trash2 size={20} />
+              </div>
+              <div className="min-w-0">
+                <h2 id="delete-history-title" className="font-bold text-slate-900">Delete history item?</h2>
+                <p className="mt-1 break-words text-sm leading-5 text-slate-500">
+                  “{itemPendingDelete.title || typeLabels[itemPendingDelete.type]}” will be permanently removed. This action cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deletingHistoryItem}
+                onClick={() => setItemPendingDelete(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingHistoryItem}
+                onClick={confirmRemoveItem}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deletingHistoryItem ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

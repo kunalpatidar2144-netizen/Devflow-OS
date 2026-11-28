@@ -4,7 +4,6 @@ import {
   Search,
   Bell,
   User,
-  Rocket,
   CalendarDays,
   Clock,
   ChevronDown,
@@ -22,8 +21,30 @@ function Navbar({
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [searchValue, setSearchValue] = useState(search);
+  const [previousSearch, setPreviousSearch] = useState(search);
   const notificationsRef = useRef(null);
   const profileRef = useRef(null);
+  const setSearchRef = useRef(setSearch);
+
+  if (search !== previousSearch) {
+    setPreviousSearch(search);
+    setSearchValue(search);
+  }
+
+  useEffect(() => {
+    setSearchRef.current = setSearch;
+  }, [setSearch]);
+
+  useEffect(() => {
+    if (searchValue === search) return undefined;
+
+    const timeout = window.setTimeout(() => {
+      setSearchRef.current(searchValue);
+    }, 250);
+
+    return () => window.clearTimeout(timeout);
+  }, [searchValue, search]);
 
   // Close either popover when the user clicks anywhere outside it.
   useEffect(() => {
@@ -63,23 +84,8 @@ function Navbar({
   const displayEmail = user?.email || "";
 
   return (
-    <nav className="relative z-40 flex flex-wrap items-center justify-between gap-4 bg-white px-4 py-4 shadow-md sm:px-6 lg:px-8">
-      {/* Logo */}
-      <div className="flex shrink-0 items-center gap-3">
-        <Rocket size={32} className="text-blue-600" />
-
-        <div>
-          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
-            DevFlow OS
-          </h1>
-          <p className="text-xs text-gray-500 sm:text-sm">
-            Build • Organize • Innovate
-          </p>
-        </div>
-      </div>
-
-      {/* Search */}
-      <div className="relative order-3 w-full sm:order-none sm:w-64 lg:w-96">
+    <nav className="relative z-40 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-xl sm:px-6">
+      <div className="relative order-2 w-full min-w-0 sm:order-none sm:w-64 lg:w-96">
         <Search
           size={18}
           className="absolute left-3 top-3 text-gray-400"
@@ -87,16 +93,16 @@ function Navbar({
 
         <input
           type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          value={searchValue}
+          onChange={(e) => setSearchValue(e.target.value)}
           placeholder="Search notes..."
           aria-label="Search notes"
-          className="w-full rounded-xl border border-gray-200 py-2.5 pl-10 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+          className="w-full rounded-xl border border-gray-200 py-2.5 pl-10 pr-4 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
         />
       </div>
 
       {/* Right Side */}
-      <div className="ml-auto flex items-center gap-3 sm:gap-5">
+      <div className="order-1 ml-auto flex items-center gap-3 sm:order-none sm:gap-5">
         {/* Notifications */}
         <div className="relative" ref={notificationsRef}>
           <button

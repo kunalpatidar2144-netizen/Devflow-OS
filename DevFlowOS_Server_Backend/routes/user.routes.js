@@ -1,10 +1,16 @@
-import express from "express";import { body } from "express-validator";
+import express from "express";
+import rateLimit from "express-rate-limit";
+import { body } from "express-validator";
 
 import { signupUser, loginUser, getProfile, updateProfile,changePassword,uploadProfileImage} from "../controllers/user.controller.js";
 
 import authMiddleware from "../middleware/auth.middleware.js";
 
 const router = express.Router();
+const authRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+});
 
 import upload from "../middleware/upload.js";
 router.put(
@@ -16,6 +22,7 @@ router.put(
 
 router.post(
     "/signup",
+    authRateLimit,
     [
         body("fullName")
             .notEmpty()
@@ -32,7 +39,7 @@ router.post(
     signupUser
 );
 
-router.post("/login", loginUser);
+router.post("/login", authRateLimit, loginUser);
 
 router.get("/profile", authMiddleware, getProfile);
 

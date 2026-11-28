@@ -10,7 +10,7 @@ function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`w-full bg-teal-700 hover:bg-teal-800 text-white py-3 rounded-xl font-semibold transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm ${className}`}
     >
       {children}
     </button>

@@ -181,7 +181,7 @@ function CalendarView({ onClose, onEventsChanged }) {
 
   return (
     <div
-      className="fixed inset-0 z-[240] bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[300] bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div

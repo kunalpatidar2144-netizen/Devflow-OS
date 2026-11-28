@@ -243,7 +243,7 @@ function Settings() {
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100 app-settings-shell">
       <Sidebar activeView="settings" />
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <main className="workspace-canvas min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-10">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -259,7 +259,7 @@ function Settings() {
           </div>
 
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-            <nav className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+            <nav className="workspace-surface p-2">
               {sections.map((section) => {
                 const Icon = section.icon;
                 const selected = activeSection === section.id;
@@ -270,7 +270,7 @@ function Settings() {
               })}
             </nav>
 
-            <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <section className="workspace-surface min-w-0 p-5 sm:p-7">
               <div className="mb-6 flex items-start gap-3 border-b border-slate-100 pb-5">
                 <div className="rounded-xl bg-blue-50 p-3 text-blue-600"><ActiveSectionIcon size={22} /></div>
                 <div><h2 className="text-xl font-bold text-slate-900 dark-setting-heading">{active.label}</h2><p className="mt-1 text-sm text-slate-500 dark-setting-muted">{active.description}</p></div>

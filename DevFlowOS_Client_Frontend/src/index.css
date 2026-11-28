@@ -1,67 +1,326 @@
 @import "tailwindcss";
 
-@keyframes noteProgress {
-  0% {
-    transform: translateX(-100%);
-  }
+/* =============================================
+   GLOBAL BASE
+   ============================================= */
+*, *::before, *::after { box-sizing: border-box; }
 
-  100% {
-    transform: translateX(300%);
+html {
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  line-height: 1.6;
+}
+
+#root { min-height: 100vh; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
+/* =============================================
+   CUSTOM SCROLLBAR — Premium Feel
+   ============================================= */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 100px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* =============================================
+   PREMIUM GRADIENT BACKGROUNDS
+   ============================================= */
+.gradient-brand {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+}
+.gradient-brand-soft {
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #faf5ff 100%);
+}
+.gradient-dark {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+}
+.gradient-mesh {
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(at 20% 80%, #3730a3 0px, transparent 50%),
+    radial-gradient(at 80% 20%, #7c3aed 0px, transparent 50%),
+    radial-gradient(at 50% 50%, #1e1b4b 0px, transparent 70%);
+}
+
+/* =============================================
+   GLASS MORPHISM
+   ============================================= */
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.glass-light {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* =============================================
+   PREMIUM BUTTON STYLES
+   ============================================= */
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.4);
+  border: none;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px 0 rgba(99, 102, 241, 0.5);
+}
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* =============================================
+   NOTE PROGRESS ANIMATION
+   ============================================= */
+@keyframes noteProgress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
 .animate-note-progress {
   animation: noteProgress 8s linear forwards;
 }
 
-/* Optional dark theme for the workspace and Settings page */
-.app-dark body { background-color: #0f172a; color: #e2e8f0; }
-.app-dark .app-settings-shell { background-color: #0f172a !important; }
-.app-dark .app-settings-shell .bg-white { background-color: #1e293b !important; }
-.app-dark .app-settings-shell .bg-slate-50 { background-color: #273449 !important; }
+/* =============================================
+   SHIMMER / SKELETON LOADING
+   ============================================= */
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 1000px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 0.5rem;
+}
+
+/* =============================================
+   PREMIUM GLOW EFFECTS
+   ============================================= */
+.glow-indigo { box-shadow: 0 0 24px rgba(99, 102, 241, 0.3); }
+.glow-purple { box-shadow: 0 0 24px rgba(139, 92, 246, 0.3); }
+.glow-sm { box-shadow: 0 0 10px rgba(99, 102, 241, 0.2); }
+
+/* =============================================
+   PREMIUM CARD STYLES
+   ============================================= */
+.card-premium {
+  background: white;
+  border-radius: 1rem;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
+  transition: all 0.25s ease;
+}
+.card-premium:hover {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  transform: translateY(-2px);
+}
+
+/* =============================================
+   PREMIUM INPUT FOCUS
+   ============================================= */
+.input-premium {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.75rem;
+  outline: none;
+  transition: all 0.2s ease;
+  background: white;
+  color: #0f172a;
+  font-size: 0.875rem;
+}
+.input-premium:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* =============================================
+   STAT CARD HOVER SHIMMER
+   ============================================= */
+@keyframes shimmerMove {
+  from { transform: translateX(-100%) rotate(-45deg); }
+  to   { transform: translateX(300%) rotate(-45deg); }
+}
+.stat-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.stat-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%) rotate(-45deg);
+  transition: none;
+}
+.stat-shimmer:hover::after {
+  animation: shimmerMove 0.6s ease forwards;
+}
+
+/* =============================================
+   SIDEBAR ACTIVE GLOW
+   ============================================= */
+.sidebar-active {
+  background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+  border-left: 3px solid #6366f1;
+  color: white;
+}
+
+/* =============================================
+   DARK MODE — App-wide
+   ============================================= */
+.app-dark body { background-color: #0b0f1a; color: #e2e8f0; }
+.app-dark .app-settings-shell { background-color: #0b0f1a !important; }
+.app-dark .app-settings-shell .bg-white { background-color: #161d2e !important; }
+.app-dark .app-settings-shell .bg-slate-50 { background-color: #1e2a3a !important; }
 .app-dark .app-settings-shell .bg-blue-50 { background-color: #172554 !important; }
 .app-dark .app-settings-shell .text-slate-900,
 .app-dark .app-settings-shell .text-slate-800,
 .app-dark .app-settings-shell .text-slate-700 { color: #e2e8f0 !important; }
 .app-dark .app-settings-shell .text-slate-600,
 .app-dark .app-settings-shell .text-slate-500,
-.app-dark .app-settings-shell .text-slate-400 { color: #a8b4c7 !important; }
+.app-dark .app-settings-shell .text-slate-400 { color: #94a3b8 !important; }
 .app-dark .app-settings-shell .border-slate-100,
-.app-dark .app-settings-shell .border-slate-200 { border-color: #334155 !important; }
+.app-dark .app-settings-shell .border-slate-200 { border-color: #1e293b !important; }
 .app-dark .app-settings-shell input,
-.app-dark .app-settings-shell select { background-color: #0f172a; color: #e2e8f0; border-color: #475569; }
+.app-dark .app-settings-shell select { background-color: #0b0f1a; color: #e2e8f0; border-color: #334155; }
 
-/* Apply the selected dark theme to shared app surfaces as well as Settings. */
-.app-dark .bg-white { background-color: #1e293b !important; }
-.app-dark .bg-slate-100, .app-dark .bg-gray-100 { background-color: #0f172a !important; }
-.app-dark .bg-slate-50, .app-dark .bg-gray-50 { background-color: #273449 !important; }
+.app-dark .bg-white { background-color: #161d2e !important; }
+.app-dark .bg-slate-100, .app-dark .bg-gray-100 { background-color: #0b0f1a !important; }
+.app-dark .bg-slate-50, .app-dark .bg-gray-50 { background-color: #1e2a3a !important; }
 .app-dark .text-gray-900, .app-dark .text-gray-800, .app-dark .text-slate-900, .app-dark .text-slate-800 { color: #e2e8f0 !important; }
-.app-dark .text-gray-700, .app-dark .text-gray-600, .app-dark .text-slate-700, .app-dark .text-slate-600, .app-dark .text-slate-500 { color: #b6c2d2 !important; }
-.app-dark .border-gray-100, .app-dark .border-gray-200, .app-dark .border-slate-100, .app-dark .border-slate-200 { border-color: #334155 !important; }
-.app-dark input, .app-dark textarea, .app-dark select { background-color: #0f172a; color: #e2e8f0; border-color: #475569; }
+.app-dark .text-gray-700, .app-dark .text-gray-600, .app-dark .text-slate-700, .app-dark .text-slate-600, .app-dark .text-slate-500 { color: #94a3b8 !important; }
+.app-dark .border-gray-100, .app-dark .border-gray-200, .app-dark .border-slate-100, .app-dark .border-slate-200 { border-color: #1e293b !important; }
+.app-dark input, .app-dark textarea, .app-dark select { background-color: #161d2e; color: #e2e8f0; border-color: #334155; }
 
-
-/* Dark theme interaction contrast fix for DevFlow OS */
 .app-dark button:focus-visible {
-  outline: 2px solid #818cf8;
+  outline: 2px solid #6366f1;
   outline-offset: 2px;
 }
-
-/* Selected light-blue controls should remain readable in dark mode. */
 .app-dark .bg-blue-50 {
   background-color: #1e3a5f !important;
   color: #bfdbfe !important;
 }
-
-/* Preserve contrast for common light surfaces in dark mode. */
 .app-dark .bg-white:hover,
 .app-dark .bg-white:focus,
 .app-dark .bg-white:active {
-  background-color: #1e293b !important;
+  background-color: #161d2e !important;
 }
-
 .app-dark .bg-slate-50:hover,
 .app-dark .bg-slate-50:focus,
 .app-dark .bg-slate-50:active {
-  background-color: #273449 !important;
+  background-color: #1e2a3a !important;
+}
+
+/* =============================================
+   FLOATING ANIMATION
+   ============================================= */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float { animation: float 3s ease-in-out infinite; }
+
+/* =============================================
+   PULSE RING
+   ============================================= */
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  animation: pulseRing 1.5s ease-out infinite;
+}
+
+/* =============================================
+   FADE IN ANIMATIONS
+   ============================================= */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fade-in-up { animation: fadeInUp 0.4s ease both; }
+.animate-fade-in { animation: fadeIn 0.3s ease both; }
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+
+/* =============================================
+   WORKSPACE VISUAL SYSTEM
+   ============================================= */
+.workspace-canvas {
+  background-color: #f6f7fb;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(99, 102, 241, 0.07), transparent 34rem),
+    radial-gradient(ellipse at 95% 22%, rgba(56, 189, 248, 0.045), transparent 30rem);
+}
+.workspace-surface {
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.035);
+}
+.workspace-surface-interactive {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.workspace-surface-interactive:hover {
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow: 0 14px 32px rgba(30, 41, 59, 0.075);
+  transform: translateY(-2px);
+}
+.workspace-eyebrow {
+  color: #6366f1;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.app-dark .workspace-canvas {
+  background-color: #0b0f1a;
+  background-image: none;
+}
+.app-dark .workspace-surface {
+  border-color: #273449;
+  background: #161d2e;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16);
 }

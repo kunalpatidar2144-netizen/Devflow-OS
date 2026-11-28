@@ -207,7 +207,7 @@ function Tasks() {
       <Sidebar activeView="tasks" />
       <div className="flex min-w-0 flex-1 flex-col">
         <Navbar search={search} setSearch={setSearch} />
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-7">
+        <main className="workspace-canvas min-h-0 flex-1 overflow-y-auto p-4 md:p-7">
           <div className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -217,11 +217,11 @@ function Tasks() {
             </header>
 
             <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {[["Total tasks", counts.all, ListTodo, "bg-indigo-100 text-indigo-700"], ["To do", counts.todo, Circle, "bg-slate-100 text-slate-600"], ["In progress", counts.inProgress, Clock3, "bg-amber-100 text-amber-700"], ["Completed", counts.done, CheckCircle2, "bg-emerald-100 text-emerald-700"]].map(([label, value, Icon, style]) => <div key={label} className="rounded-2xl border border-slate-200 bg-white p-4"><div className="flex items-center justify-between"><span className="text-sm text-slate-500">{label}</span><span className={`flex h-9 w-9 items-center justify-center rounded-xl ${style}`}><Icon size={18} /></span></div><p className="mt-3 text-2xl font-bold text-slate-900">{value}</p></div>)}
+              {[["Total tasks", counts.all, ListTodo, "bg-indigo-100 text-indigo-700"], ["To do", counts.todo, Circle, "bg-slate-100 text-slate-600"], ["In progress", counts.inProgress, Clock3, "bg-amber-100 text-amber-700"], ["Completed", counts.done, CheckCircle2, "bg-emerald-100 text-emerald-700"]].map(([label, value, Icon, style]) => <div key={label} className="workspace-surface workspace-surface-interactive p-4 sm:p-5"><div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-500">{label}</span><span className={`flex h-10 w-10 items-center justify-center rounded-xl ${style}`}><Icon size={18} /></span></div><p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{value}</p></div>)}
             </section>
 
             <section className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
+              <div className="workspace-surface p-4 md:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-900">My tasks</h2><p className="mt-1 text-sm text-slate-500">Tasks are private to your account.</p></div><button onClick={loadTasks} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Refresh tasks"><RefreshCw size={17} /></button></div>
                 <div className="mt-4 flex flex-wrap gap-2">{[["all", "All"], ["todo", "To do"], ["in-progress", "In progress"], ["done", "Completed"]].map(([value, label]) => <button key={value} onClick={() => setStatusFilter(value)} className={`rounded-full px-3 py-1.5 text-sm font-medium ${statusFilter === value ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{label}</button>)}</div>
                 <div className="mt-4 space-y-3">

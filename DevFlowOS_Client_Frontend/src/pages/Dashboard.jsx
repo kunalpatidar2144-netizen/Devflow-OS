@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { startTransition, useState, useEffect, useCallback, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Plus,
   X,
@@ -15,6 +15,7 @@ import {
   Fingerprint,
   Paperclip,
   FileText,
+  CalendarDays,
   Image as ImageIcon,
   Video,
   ExternalLink,
@@ -69,6 +70,8 @@ function parseEventDateTime(event) {
 
 function Dashboard() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const aiOverlayHistoryEntry = useRef(Boolean(location.state?.devflowAIOverlay));
   const [activeView, setActiveView] = useState(() => {
     // Restore the exact Dashboard section the user was viewing before refresh.
     const routeView = location.state?.view;
@@ -101,6 +104,7 @@ function Dashboard() {
   // =========================
   const [search, setSearch] = useState("");
   const [searching, setSearching] = useState(false);
+  const searchRequestId = useRef(0);
 
   // =========================
   // Create Note
@@ -165,35 +169,50 @@ function Dashboard() {
   const [fullScreenNote, setFullScreenNote] =
     useState(false);
 
-  // =========================
-  // AI Assistant
-  // =========================
-  // Do not reopen a previous AI panel automatically after a fresh app/login mount.
-  // Opening the Assistant starts a new chat; saved chats remain in its History.
-  const [showAIAssistant, setShowAIAssistant] = useState(() => localStorage.getItem("devflow-active-ai-tool") === "assistant");
+  // Keep the dashboard AI workspace mutually exclusive.
+  const [activeAIPanel, setActiveAIPanel] = useState(() => {
+    const savedPanel = localStorage.getItem("devflow-active-ai-tool");
+    return ["assistant", "summary", "quiz"].includes(savedPanel) ? savedPanel : "";
+  });
+  const showAIAssistant = activeAIPanel === "assistant";
+  const showAISummary = activeAIPanel === "summary";
+  const showAIQuiz = activeAIPanel === "quiz";
 
-  // =========================
-  // AI Summary
-  // =========================
-  const [showAISummary, setShowAISummary] =
-    useState(() => localStorage.getItem("devflow-active-ai-tool") === "summary");
-
-  const [showAIQuiz, setShowAIQuiz] =
-    useState(() => localStorage.getItem("devflow-active-ai-tool") === "quiz");
-
-  // Restore the last AI workspace after a page refresh and remember tool switches.
+  // Restore the last AI workspace and let browser Back close its overlay first.
   useEffect(() => {
-    const activeTool = showAIAssistant
-      ? "assistant"
-      : showAISummary
-      ? "summary"
-      : showAIQuiz
-      ? "quiz"
-      : "";
+    const hasOverlayHistoryEntry = Boolean(location.state?.devflowAIOverlay);
+    if (aiOverlayHistoryEntry.current && !hasOverlayHistoryEntry) {
+      localStorage.removeItem("devflow-active-ai-tool");
+      startTransition(() => setActiveAIPanel(""));
+      aiOverlayHistoryEntry.current = false;
+      return;
+    }
 
-    if (activeTool) localStorage.setItem("devflow-active-ai-tool", activeTool);
-    else localStorage.removeItem("devflow-active-ai-tool");
-  }, [showAIAssistant, showAISummary, showAIQuiz]);
+    if (activeAIPanel) {
+      localStorage.setItem("devflow-active-ai-tool", activeAIPanel);
+      if (!hasOverlayHistoryEntry) {
+        aiOverlayHistoryEntry.current = true;
+        navigate(`${location.pathname}${location.search}${location.hash}`, {
+          state: { ...(location.state || {}), devflowAIOverlay: true },
+        });
+      } else {
+        aiOverlayHistoryEntry.current = true;
+      }
+    } else {
+      localStorage.removeItem("devflow-active-ai-tool");
+      aiOverlayHistoryEntry.current = hasOverlayHistoryEntry;
+    }
+  }, [activeAIPanel, location.state, location.pathname, location.search, location.hash, navigate]);
+
+  useEffect(() => {
+    const clearActiveToolOnBack = () => {
+      if (aiOverlayHistoryEntry.current) {
+        localStorage.removeItem("devflow-active-ai-tool");
+      }
+    };
+    window.addEventListener("popstate", clearActiveToolOnBack);
+    return () => window.removeEventListener("popstate", clearActiveToolOnBack);
+  }, []);
 
   const [showCalendar, setShowCalendar] =
     useState(false);
@@ -360,8 +379,18 @@ function Dashboard() {
     fetchArchivedNotes();
     fetchEventReminders();
 
-    const reminderInterval = window.setInterval(fetchEventReminders, 15000);
-    return () => window.clearInterval(reminderInterval);
+    const pollReminders = () => {
+      if (document.visibilityState === "visible") fetchEventReminders();
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") fetchEventReminders();
+    };
+    const reminderInterval = window.setInterval(pollReminders, 30000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.clearInterval(reminderInterval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [fetchNotes, fetchArchivedNotes, fetchEventReminders]);
 
   // =========================
@@ -377,9 +406,11 @@ function Dashboard() {
   // Search
   // =========================
   const handleSearch = async (value) => {
+    const requestId = ++searchRequestId.current;
     setSearch(value);
 
     if (!value.trim()) {
+      setSearching(false);
       if (activeView === "archive") {
         fetchArchivedNotes();
       } else {
@@ -390,15 +421,7 @@ function Dashboard() {
     }
 
     if (activeView === "archive") {
-      const filtered =
-        archivedNotes.filter((note) =>
-          note.title
-            .toLowerCase()
-            .includes(value.toLowerCase())
-        );
-
-      setArchivedNotes(filtered);
-
+      setSearching(false);
       return;
     }
 
@@ -407,6 +430,8 @@ function Dashboard() {
 
       const response =
         await searchNotes(value);
+
+      if (requestId !== searchRequestId.current) return;
 
       const formattedNotes =
         response.data.notes.map(formatNote);
@@ -418,7 +443,7 @@ function Dashboard() {
           "Failed to search notes"
       );
     } finally {
-      setSearching(false);
+      if (requestId === searchRequestId.current) setSearching(false);
     }
   };
 
@@ -557,8 +582,7 @@ function Dashboard() {
 
       setSelectedNote(null);
       setFullScreenNote(false);
-      setShowAIAssistant(false);
-      setShowAISummary(false);
+      setActiveAIPanel("");
 
       toast.success(
         "Note Deleted Successfully"
@@ -751,8 +775,7 @@ function Dashboard() {
 
       setSelectedNote(null);
       setFullScreenNote(false);
-      setShowAIAssistant(false);
-      setShowAISummary(false);
+      setActiveAIPanel("");
 
       toast.success(
         "Note Archived Successfully 📦"
@@ -793,8 +816,7 @@ function Dashboard() {
 
       setSelectedNote(null);
       setFullScreenNote(false);
-      setShowAIAssistant(false);
-      setShowAISummary(false);
+      setActiveAIPanel("");
 
       toast.success(
         "Note Restored Successfully 🔄"
@@ -825,39 +847,49 @@ function Dashboard() {
 
     setSelectedNote(note);
     setFullScreenNote(false);
-    setShowAIAssistant(false);
-    setShowAISummary(false);
+    setActiveAIPanel("");
   };
 
   // =========================
   // Open AI Assistant
   // =========================
   const handleOpenAIAssistant = () => {
-    setShowAISummary(false);
-    setShowAIQuiz(false);
-    setShowAIAssistant(true);
+    ensureAIPanelHistoryEntry();
+    setActiveAIPanel("assistant");
   };
 
   // =========================
   // Open AI Summary
   // =========================
   const handleOpenAISummary = () => {
-    setShowAIAssistant(false);
-    setShowAIQuiz(false);
-    setShowAISummary(true);
+    ensureAIPanelHistoryEntry();
+    setActiveAIPanel("summary");
   };
 
   const handleOpenAIQuiz = () => {
-    setShowAIAssistant(false);
-    setShowAISummary(false);
-    setShowAIQuiz(true);
+    ensureAIPanelHistoryEntry();
+    setActiveAIPanel("quiz");
+  };
+
+  const ensureAIPanelHistoryEntry = () => {
+    if (location.state?.devflowAIOverlay) return;
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      state: { ...(location.state || {}), devflowAIOverlay: true },
+    });
+  };
+
+  const closeAIPanel = () => {
+    localStorage.removeItem("devflow-active-ai-tool");
+    if (location.state?.devflowAIOverlay) {
+      navigate(-1);
+      return;
+    }
+    setActiveAIPanel("");
   };
 
   const handleOpenCalendar = () => {
     // Switch to Calendar as the active workspace so it never opens behind an AI panel.
-    setShowAIAssistant(false);
-    setShowAISummary(false);
-    setShowAIQuiz(false);
+    closeAIPanel();
     setShowProfile(false);
     setShowCalendar(true);
   };
@@ -888,7 +920,12 @@ function Dashboard() {
   }
 
   if (activeView === "archive") {
-    displayedNotes = archivedNotes;
+    const query = search.trim().toLowerCase();
+    displayedNotes = query
+      ? archivedNotes.filter((note) =>
+          `${note.title || ""} ${note.description || ""}`.toLowerCase().includes(query)
+        )
+      : archivedNotes;
   }
 
   try {
@@ -909,10 +946,17 @@ function Dashboard() {
         onOpenSummary={handleOpenAISummary}
         onOpenQuiz={handleOpenAIQuiz}
         onOpenCalendar={handleOpenCalendar}
+        activeTool={
+          showAIAssistant
+            ? "assistant"
+            : showAISummary
+            ? "summary"
+            : showAIQuiz
+            ? "quiz"
+            : ""
+        }
         onNavigateView={() => {
-          setShowAIAssistant(false);
-          setShowAISummary(false);
-          setShowAIQuiz(false);
+          setActiveAIPanel("");
           localStorage.removeItem("devflow-active-ai-tool");
         }}
       />
@@ -930,7 +974,7 @@ function Dashboard() {
           onOpenProfile={handleOpenProfile}
         />
 
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="workspace-canvas min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
 
          
 
@@ -954,13 +998,13 @@ function Dashboard() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard title="Total Notes" value={notes.length} color="text-blue-600" />
-                <StatCard title="Favorites" value={favoriteCount} color="text-yellow-500" />
-                <StatCard title="Archived" value={archivedCount} color="text-red-500" />
-                <StatCard title="Upcoming Events" value={eventNotifications.length} color="text-green-600" />
+                <StatCard title="Total Notes" value={notes.length} color="text-indigo-700" icon={FileText} />
+                <StatCard title="Favorites" value={favoriteCount} color="text-amber-600" icon={Star} />
+                <StatCard title="Archived" value={archivedCount} color="text-rose-600" icon={Archive} />
+                <StatCard title="Upcoming Events" value={eventNotifications.length} color="text-emerald-600" icon={CalendarDays} />
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="workspace-surface p-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-slate-800">Upcoming events</h3>
@@ -1076,7 +1120,7 @@ function Dashboard() {
 
             ) : (
 
-              <div className="space-y-5">
+              <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
 
                 {displayedNotes.map(
                   (note) => (
@@ -1344,14 +1388,14 @@ function Dashboard() {
           >
 
             <div
-              className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl p-7"
+              className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
               onClick={(e) =>
                 e.stopPropagation()
               }
             >
 
               {/* Header */}
-              <div className="flex justify-between items-start">
+              <div className="flex shrink-0 items-start justify-between">
 
                 <div className="flex-1 pr-4">
 
@@ -1386,16 +1430,18 @@ function Dashboard() {
 
               </div>
 
-              <div className="border-t border-gray-200 my-6"></div>
+              <div className="my-4 shrink-0 border-t border-gray-200 sm:my-6"></div>
 
               {/* Content */}
-              <div className="text-slate-700 leading-7 whitespace-pre-wrap max-h-280 overflow-y-auto">
-                {selectedNote.description}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <div className="break-words whitespace-pre-wrap leading-7 text-slate-700">
+                  {selectedNote.description}
+                </div>
+                {renderAttachments(selectedNote.attachments || [])}
               </div>
-              {renderAttachments(selectedNote.attachments || [])}
 
               {/* Actions */}
-              <div className="flex flex-wrap justify-end gap-3 mt-8">
+              <div className="mt-4 flex shrink-0 flex-wrap justify-end gap-2 border-t border-gray-100 pt-4 sm:mt-6 sm:gap-3">
 
                 {/* Favorite */}
                 <button
@@ -1524,7 +1570,7 @@ function Dashboard() {
             noteTitle={selectedNote?.title || ""}
             centered={true}
             onOpenCalendar={handleOpenCalendar}
-            onClose={() => setShowAIAssistant(false)}
+            onClose={closeAIPanel}
           />
         </div>
       )}
@@ -1533,7 +1579,7 @@ function Dashboard() {
         <AISummary
           notes={notes}
           selectedNote={selectedNote}
-          onClose={() => setShowAISummary(false)}
+          onClose={closeAIPanel}
         />
       </div>
 
@@ -1541,7 +1587,7 @@ function Dashboard() {
         <AIQuiz
           notes={notes}
           selectedNote={selectedNote}
-          onClose={() => setShowAIQuiz(false)}
+          onClose={closeAIPanel}
         />
       </div>
 
@@ -1676,7 +1722,7 @@ function Dashboard() {
                 {/* Close */}
                 <button
                   onClick={() => {
-                    setShowAIAssistant(false);
+                    setActiveAIPanel("");
                     setFullScreenNote(false);
                     setSelectedNote(null);
                   }}
@@ -1690,7 +1736,7 @@ function Dashboard() {
             </div>
 
             {/* Main Split Area */}
-            <div className="flex flex-1 min-h-0">
+            <div className="relative flex flex-1 min-h-0">
 
               {/* LEFT: NOTE */}
               <div
@@ -1743,15 +1789,13 @@ function Dashboard() {
 
               {/* RIGHT: AI ASSISTANT */}
               {showAIAssistant && (
-                <div className="w-[420px] xl:w-[480px] flex-shrink-0 min-h-0 border-l border-slate-200 bg-white">
+                <div className="absolute inset-0 z-10 min-h-0 border-l border-slate-200 bg-white md:static md:w-[420px] md:flex-shrink-0 xl:w-[480px]">
                   <AIAssistant
                     noteContent={selectedNote.description}
                     noteTitle={selectedNote.title}
                     embedded={true}
                     onOpenCalendar={handleOpenCalendar}
-                    onClose={() =>
-                      setShowAIAssistant(false)
-                    }
+                    onClose={closeAIPanel}
                   />
                 </div>
               )}

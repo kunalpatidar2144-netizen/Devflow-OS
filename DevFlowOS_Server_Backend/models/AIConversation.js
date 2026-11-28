@@ -1,17 +1,20 @@
 import mongoose from "mongoose";
 
+const sourceSchema = new mongoose.Schema({
+  sourceNumber: Number,
+  id: String,
+  type: String,
+  title: String,
+  content: String,
+  excerpt: String,
+  score: Number,
+  updatedAt: Date,
+}, { _id: false });
+
 const messageSchema = new mongoose.Schema({
   role: { type: String, enum: ["user", "assistant"], required: true },
   content: { type: String, required: true },
-  sources: [{
-    sourceNumber: Number,
-    id: String,
-    type: String,
-    title: String,
-    excerpt: String,
-    score: Number,
-    updatedAt: Date,
-  }],
+  sources: { type: [sourceSchema], default: [] },
   createdAt: { type: Date, default: Date.now },
 }, { _id: true });
 

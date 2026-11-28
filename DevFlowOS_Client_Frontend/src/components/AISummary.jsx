@@ -49,7 +49,7 @@ function AISummary({
   const [selectedForSummary, setSelectedForSummary] =
     useState(() => selectedNote || initialDraft.selectedForSummary || null);
 
-  const [search, setSearch] = useState(() => initialDraft.search || "");
+  const [search, setSearch] = useState("");
   const [summary, setSummary] = useState(() => initialDraft.summary || "");
   const [loading, setLoading] = useState(false);
   const [showNotePicker, setShowNotePicker] =
@@ -76,7 +76,7 @@ function AISummary({
     const query = search.trim().toLowerCase();
 
     if (!query) {
-      return notes;
+      return notes.slice(0, 3);
     }
 
     return notes.filter((note) => {
@@ -92,9 +92,9 @@ function AISummary({
 
   const handleSelectNote = (note) => {
     setSelectedForSummary(note);
+    setSearch("");
     setShowNotePicker(false);
     setSummary("");
-
   };
 
   const generateSummary = async () => {
@@ -156,23 +156,19 @@ ${selectedForSummary.description}`,
 
   return (
     <div
-      className={
-        fullMode
-          ? "fixed inset-y-0 left-64 right-0 md:left-72 z-[250] bg-[#202123]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
-          : "fixed inset-y-0 left-64 right-0 md:left-72 z-[250] bg-[#202123]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
-      }
+      className={`fixed inset-y-0 right-0 left-16 z-[250] flex items-center justify-center sm:left-20 md:left-64 lg:left-72 ${fullMode ? "" : "bg-slate-950/60 p-2 backdrop-blur-sm sm:p-5"}`}
       onClick={onClose}
     >
       <div
         className={
           fullMode
-            ? "w-full h-[92vh] max-w-[1440px] max-h-[94vh] rounded-2xl sm:rounded-3xl bg-white shadow-2xl overflow-hidden border border-white/70 flex flex-col"
+            ? "w-full h-full min-h-0 max-w-none max-h-none rounded-none bg-white shadow-none overflow-hidden border-0 flex flex-col"
             : "w-full max-w-5xl max-h-[88vh] rounded-2xl sm:rounded-3xl bg-white shadow-2xl overflow-hidden border border-white/70 flex flex-col"
         }
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-[#202123] text-white px-5 py-4 flex items-center justify-between border-b border-white/10">
+        <div className="bg-slate-950 text-white px-5 py-4 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center flex-shrink-0">
               <FileText size={21} />
@@ -216,7 +212,7 @@ ${selectedForSummary.description}`,
 
         {/* Note Picker */}
         {showNotePicker ? (
-          <div className={`p-6 ${fullMode ? "flex-1 min-h-0 flex flex-col" : ""}`}>
+          <div className={`p-4 sm:p-6 ${fullMode ? "flex-1 min-h-0 flex flex-col" : ""}`}>
             <div className="flex items-center gap-3 mb-5">
               <button
                 onClick={onClose}
@@ -232,7 +228,7 @@ ${selectedForSummary.description}`,
                 </h3>
 
                 <p className="text-sm text-slate-500">
-                  Choose a note and generate its AI summary.
+                  Showing the 3 newest notes. Search to find other notes.
                 </p>
               </div>
             </div>
@@ -303,15 +299,18 @@ ${selectedForSummary.description}`,
           </div>
         ) : (
           /* Summary */
-          <div className={`p-6 ${fullMode ? "flex-1 min-h-0 flex flex-col" : ""}`}>
+          <div className={`p-4 sm:p-6 ${fullMode ? "flex-1 min-h-0 flex flex-col" : ""}`}>
             <div className="flex items-center justify-between mb-5">
               <button
+                type="button"
                 onClick={() => {
+                  setSearch("");
                   setShowNotePicker(true);
                   setSummary("");
                 }}
-                className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+                className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100"
               >
+                <FileText size={16} />
                 Change Note
               </button>
 
